@@ -1,0 +1,21 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: cloudshop
+  annotations:
+    nginx.ingress.kubernetes.io/auth-url: "http://oauth2-proxy.dev.svc.cluster.local:4180/oauth2/auth"
+    nginx.ingress.kubernetes.io/auth-signin: "http://cloudshop.local/oauth2/start?rd=$scheme://$host$request_uri"
+spec:
+  rules:
+  - host: cloudshop.local
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: web
+            port:
+              number: 80
+
+

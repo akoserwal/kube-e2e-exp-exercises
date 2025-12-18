@@ -1,0 +1,8 @@
+apiVersion: v2
+name: postgresql-lite
+description: Vendored minimal PostgreSQL chart for workshop dependency demo
+type: application
+version: 0.1.0
+appVersion: "16"
+
+

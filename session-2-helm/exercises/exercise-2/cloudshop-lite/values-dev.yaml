@@ -1,0 +1,5 @@
+replicaCount: 1
+message: "CloudShop Lite (dev)"
+ingress:
+  enabled: false
+

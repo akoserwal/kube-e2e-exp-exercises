@@ -1,0 +1,9 @@
+replicaCount: 1
+message: "CloudShop Lite (with DB)"
+
+postgresql-lite:
+  postgres:
+    user: cloudshop
+    password: cloudshop
+    database: cloudshop
+

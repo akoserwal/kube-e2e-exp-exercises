@@ -1,0 +1,24 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: other-service
+  labels:
+    app: other-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: other-service
+  template:
+    metadata:
+      labels:
+        app: other-service
+    spec:
+      containers:
+      - name: app
+        image: hashicorp/http-echo:latest
+        args: ["-text=other", "-listen=:8080"]
+        ports:
+        - name: http
+          containerPort: 8080
+

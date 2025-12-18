@@ -1,0 +1,61 @@
+apiVersion: v1
+kind: Secret
+metadata:
+  name: oauth2-proxy-secrets
+type: Opaque
+stringData:
+  # Placeholder values (syntactically valid so the pod can start).
+  # For a real flow you must provide real credentials and a real redirect URL.
+  OAUTH2_PROXY_CLIENT_ID: "dummy-client-id"
+  OAUTH2_PROXY_CLIENT_SECRET: "dummy-client-secret"
+  # 32-byte cookie secret (base64). Example decodes to 32 bytes.
+  OAUTH2_PROXY_COOKIE_SECRET: "MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY="
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: oauth2-proxy
+  labels:
+    app: oauth2-proxy
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: oauth2-proxy
+  template:
+    metadata:
+      labels:
+        app: oauth2-proxy
+    spec:
+      containers:
+      - name: oauth2-proxy
+        image: quay.io/oauth2-proxy/oauth2-proxy:v7.6.0
+        args:
+        # Intentionally not fully functional without a real provider configuration,
+        # but should be runnable for workshop verification.
+        - "--http-address=0.0.0.0:4180"
+        - "--provider=github"
+        - "--email-domain=*"
+        - "--cookie-secure=false"
+        - "--redirect-url=http://cloudshop.local/oauth2/callback"
+        - "--upstream=http://web.dev.svc.cluster.local:80"
+        envFrom:
+        - secretRef:
+            name: oauth2-proxy-secrets
+        ports:
+        - name: http
+          containerPort: 4180
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: oauth2-proxy
+spec:
+  selector:
+    app: oauth2-proxy
+  ports:
+  - name: http
+    port: 4180
+    targetPort: http
+
+

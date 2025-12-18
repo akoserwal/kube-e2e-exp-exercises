@@ -1,0 +1,8 @@
+apiVersion: v2
+name: cloudshop-lite
+description: Minimal Helm chart for workshop exercises (HTTP echo service)
+type: application
+version: 0.1.0
+appVersion: "1.0"
+
+

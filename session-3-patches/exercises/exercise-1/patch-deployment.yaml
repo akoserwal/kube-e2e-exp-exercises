@@ -1,0 +1,21 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cloudshop
+spec:
+  template:
+    spec:
+      containers:
+      - name: app
+        args:
+        - "-text=CloudShop Lite (patched via strategic merge)"
+        - "-listen=:8080"
+        resources:
+          requests:
+            cpu: 150m
+            memory: 96Mi
+          limits:
+            cpu: 300m
+            memory: 192Mi
+
+

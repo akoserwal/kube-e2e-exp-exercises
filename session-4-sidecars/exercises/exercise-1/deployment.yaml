@@ -1,0 +1,130 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web-app
+  labels:
+    app: web-app
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: web-app
+  template:
+    metadata:
+      labels:
+        app: web-app
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "9090"
+        prometheus.io/path: "/metrics"
+    spec:
+      containers:
+      # Main application container
+      - name: web
+        image: hashicorp/http-echo:latest
+        args:
+        - "-text=Hello from web app with metrics sidecar!"
+        - "-listen=:8080"
+        ports:
+        - containerPort: 8080
+          name: http
+        resources:
+          requests:
+            memory: "64Mi"
+            cpu: "100m"
+          limits:
+            memory: "128Mi"
+            cpu: "200m"
+        volumeMounts:
+        - name: metrics
+          mountPath: /metrics
+
+      # Writes a simple metrics file into a shared volume.
+      # (We avoid using postStart hooks in the main app because minimal images like
+      # hashicorp/http-echo don't include /bin/sh.)
+      - name: metrics-writer
+        image: busybox:1.36
+        command: ["sh", "-c"]
+        args:
+        - |
+          while true; do
+            cat > /metrics/data.prom <<EOF
+            # HELP http_requests_total Total HTTP requests received
+            # TYPE http_requests_total counter
+            http_requests_total{method="GET",path="/",status="200"} $(shuf -i 1-1000 -n 1)
+            http_requests_total{method="POST",path="/api",status="200"} $(shuf -i 1-500 -n 1)
+            http_requests_total{method="GET",path="/health",status="200"} $(shuf -i 1-2000 -n 1)
+
+            # HELP app_active_connections Current active connections
+            # TYPE app_active_connections gauge
+            app_active_connections $(shuf -i 10-100 -n 1)
+            EOF
+            sleep 10
+          done
+        resources:
+          requests:
+            memory: "16Mi"
+            cpu: "10m"
+          limits:
+            memory: "64Mi"
+            cpu: "50m"
+        volumeMounts:
+        - name: metrics
+          mountPath: /metrics
+
+      # Metrics exporter sidecar
+      - name: metrics-exporter
+        image: nginx:alpine
+        ports:
+        - containerPort: 9090
+          name: metrics
+        resources:
+          requests:
+            memory: "32Mi"
+            cpu: "50m"
+          limits:
+            memory: "64Mi"
+            cpu: "100m"
+        volumeMounts:
+        - name: metrics
+          mountPath: /usr/share/nginx/html/metrics
+          readOnly: true
+        - name: nginx-config
+          mountPath: /etc/nginx/conf.d
+        livenessProbe:
+          httpGet:
+            path: /metrics
+            port: 9090
+          initialDelaySeconds: 10
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /metrics
+            port: 9090
+          initialDelaySeconds: 5
+          periodSeconds: 5
+
+      volumes:
+      - name: metrics
+        emptyDir: {}
+      - name: nginx-config
+        configMap:
+          name: metrics-nginx-config
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: metrics-nginx-config
+data:
+  default.conf: |
+    server {
+        listen 9090;
+        location /metrics {
+            alias /usr/share/nginx/html/metrics/data.prom;
+            default_type text/plain;
+        }
+        location /health {
+            access_log off;
+            return 200 "healthy\n";
+        }
+    }

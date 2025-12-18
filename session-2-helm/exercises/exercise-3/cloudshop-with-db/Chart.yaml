@@ -1,0 +1,12 @@
+apiVersion: v2
+name: cloudshop-with-db
+description: CloudShop Lite + local PostgreSQL dependency (workshop)
+type: application
+version: 0.1.0
+appVersion: "1.0"
+dependencies:
+  - name: postgresql-lite
+    version: 0.1.0
+    repository: "file://charts/postgresql-lite"
+
+

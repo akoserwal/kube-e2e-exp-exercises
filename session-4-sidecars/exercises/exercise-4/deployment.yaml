@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pshare
+  labels:
+    app: pshare
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: pshare
+  template:
+    metadata:
+      labels:
+        app: pshare
+    spec:
+      shareProcessNamespace: true
+      containers:
+      - name: app
+        image: busybox:1.36
+        command: ["sh", "-c"]
+        args:
+          - |
+            echo "app container started"; sleep 3600
+
+      - name: debug
+        image: busybox:1.36
+        command: ["sh", "-c"]
+        args:
+          - |
+            echo "debug container started"; sleep 3600
+
+

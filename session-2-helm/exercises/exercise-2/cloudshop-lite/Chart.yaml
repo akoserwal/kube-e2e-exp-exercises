@@ -1,0 +1,8 @@
+apiVersion: v2
+name: cloudshop-lite
+description: Helm chart used to practice templating patterns (optional ingress)
+type: application
+version: 0.2.0
+appVersion: "1.0"
+
+

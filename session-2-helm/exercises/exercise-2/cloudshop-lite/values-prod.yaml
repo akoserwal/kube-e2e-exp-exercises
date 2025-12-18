@@ -1,0 +1,13 @@
+replicaCount: 3
+message: "CloudShop Lite (prod)"
+resources:
+  requests:
+    cpu: 250m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 256Mi
+ingress:
+  enabled: true
+  host: cloudshop.local
+

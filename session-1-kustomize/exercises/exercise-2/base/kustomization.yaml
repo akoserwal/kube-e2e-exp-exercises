@@ -1,0 +1,19 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+- deployment.yaml
+- service.yaml
+
+configMapGenerator:
+- name: product-config
+  files:
+  - config.properties
+
+# NOTE: This is deliberately simple for a workshop.
+# In real systems, don't store plaintext secrets in git.
+secretGenerator:
+- name: product-secrets
+  literals:
+  - apiKey=dev-placeholder-api-key
+

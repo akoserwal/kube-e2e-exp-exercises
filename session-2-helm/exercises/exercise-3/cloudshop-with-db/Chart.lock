@@ -1,0 +1,6 @@
+dependencies:
+- name: postgresql-lite
+  repository: file://charts/postgresql-lite
+  version: 0.1.0
+digest: sha256:b79082de96c09b86632517dd86e725163914c19e33cb95922838248e1f1b0d70
+generated: "2025-12-18T01:30:39.382683+05:30"

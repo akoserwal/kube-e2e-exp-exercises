@@ -1,0 +1,15 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: web-app-metrics
+  labels:
+    app: web-app
+    release: prometheus
+spec:
+  selector:
+    matchLabels:
+      app: web-app
+  endpoints:
+  - port: metrics
+    interval: 30s
+    path: /metrics

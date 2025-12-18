@@ -1,0 +1,23 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: dev
+resources:
+- cloudshop.yaml
+- other.yaml
+
+patches:
+- target:
+    kind: Deployment
+    labelSelector: "app=cloudshop"
+  patch: |-
+    apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: ignored
+    spec:
+      template:
+        metadata:
+          annotations:
+            workshop.kube-e2e-exp/patched: "true"
+
